@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Lottery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('https://images.unsplash.com/photo-1628173499424-0026210f845d?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+            padding: 1rem;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: #374151;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .number-input {
+            width: 100%;
+            background-color: #4b5563;
+            border: 1px solid #6b7280;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .bet-button {
+            width: 100%;
+            background-color: #0ea5e9;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .bet-button:hover {
+            background-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        .bet-type-button.selected {
+            background-color: #10b981;
+        }
+        .total-button { background-color: #f59e0b; }
+        .total-button:hover { background-color: #d97706; }
+        .history-button { background-color: #dc2626; }
+        .history-button:hover { background-color: #b91c1c; }
+        .check-results-button { background-color: #10b981; }
+        .check-results-button:hover { background-color: #059669; }
+        .edit-button, .delete-button {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .delete-button { background-color: #dc2626; }
+        .edit-button:hover { background-color: #1e40af; transform: translateY(-1px); }
+        .delete-button:hover { background-color: #b91c1c; transform: translateY(-1px); }
+
+        .message-box {
+            background-color: #4b5563;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            min-height: 3rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            word-wrap: break-word;
+        }
+        .message-box.error { background-color: #ef4444; }
+        .message-box.success { background-color: #10b981; }
+        .lang-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: #6b7280;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .lang-button.active { background-color: #10b981; }
+        .hidden { display: none; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background: #374151;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+        .history-item, .tots-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid #4b5563;
+        }
+        .history-item:last-child, .tots-item:last-child {
+            border-bottom: none;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .records-table th, .records-table td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid #4b5563;
+        }
+        .records-table th {
+            background-color: #4b5563;
+            font-weight: bold;
+            color: #d1d5db;
+        }
+        .records-table tbody tr:nth-child(even) {
+            background-color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="flex justify-end mb-4">
+            <button id="langMy" class="lang-button active mr-2">MY</button>
+            <button id="langEn" class="lang-button">EN</button>
+        </div>
+
+        <h1 class="text-3xl font-bold text-center mb-6" id="appName">3D ကံစမ်းမဲ</h1>
+
+        <div id="mainAppSection" class="space-y-4">
+            <div id="message-box" class="message-box text-sm text-gray-200"></div>
+
+            <div class="input-group mb-2 flex-col md:flex-row">
+                <textarea id="numberInput" rows="1" placeholder="ဂဏန်း=တန်ဖိုး (ဥပမာ: 123=100)" class="number-input resize-none h-auto overflow-hidden"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button id="straightBetBtn" class="bet-button bet-type-button">ဒဲ့</button>
+                <button id="totsBetBtn" class="bet-button bet-type-button">တွတ်</button>
+            </div>
+            
+            <button id="placeBetBtn" class="bet-button mt-4">ထိုးမည်</button>
+
+            <div class="grid grid-cols-2 gap-4 mt-2">
+                <button id="historyBtn" class="bet-button history-button">မှတ်တမ်းအားလုံးကြည့်မည်</button>
+                <button id="totalBtn" class="bet-button total-button">စုစုပေါင်း</button>
+            </div>
+
+            <h2 class="text-2xl font-bold text-center mt-6" id="resultsSectionTitle">အနိုင်ဂဏန်းစစ်မည်</h2>
+            <div class="input-group mt-4 flex-col md:flex-row">
+                <input type="number" id="winningNumberInput" placeholder="အနိုင်ဂဏန်း (ဥပမာ: 123)" class="w-full text-center auth-input text-4xl font-bold py-4 bg-black text-white">
+                <button id="checkWinBtn" class="btn check-results-button mt-2 md:mt-0">စစ်မည်</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" id="closeHistoryModal">&times;</span>
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-center" id="historyModalTitle">မှတ်တမ်းများ</h2>
+                <button id="deleteAllBtn" class="delete-button p-2 text-xs">အားလုံးဖျက်မည်</button>
+            </div>
+            <div id="recordsList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+    </div>
+    
+    <!-- Total Modal -->
+    <div id="totalModal" class="modal hidden">
+        <div class="modal-content text-center">
+            <span class="close-btn" id="closeTotalModal">&times;</span>
+            <h2 class="text-xl font-semibold mb-4" id="totalModalTitle">စုစုပေါင်းထိုးငွေ</h2>
+            <p id="totalAmountDisplay" class="text-4xl font-bold"></p>
+        </div>
+    </div>
+    
+    <!-- Win/Loss Modal -->
+    <div id="winLossModal" class="modal hidden">
+        <div class="modal-content text-center">
+            <span class="close-btn" id="closeWinLossModal">&times;</span>
+            <h2 class="text-xl font-semibold mb-4" id="winLossTitle"></h2>
+            <p id="winLossMessage" class="mb-4"></p>
+            <p id="winningAmount" class="text-2xl font-bold text-green-400"></p>
+            <p id="winBreakdown" class="text-sm text-gray-400 mt-2"></p>
+            <p id="losingMessage" class="text-sm text-gray-400 mt-2"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const numberInput = document.getElementById('numberInput');
+            const straightBetBtn = document.getElementById('straightBetBtn');
+            const totsBetBtn = document.getElementById('totsBetBtn');
+            const placeBetBtn = document.getElementById('placeBetBtn');
+            const historyBtn = document.getElementById('historyBtn');
+            const totalBtn = document.getElementById('totalBtn');
+            const winningNumberInput = document.getElementById('winningNumberInput');
+            const checkWinBtn = document.getElementById('checkWinBtn');
+            const messageBox = document.getElementById('message-box');
+            const historyModal = document.getElementById('historyModal');
+            const totalModal = document.getElementById('totalModal');
+            const winLossModal = document.getElementById('winLossModal');
+            const recordsList = document.getElementById('recordsList');
+            const totalAmountDisplay = document.getElementById('totalAmountDisplay');
+            const winLossTitle = document.getElementById('winLossTitle');
+            const winLossMessage = document.getElementById('winLossMessage');
+            const winningAmountDisplay = document.getElementById('winningAmount');
+            const winBreakdownDisplay = document.getElementById('winBreakdown');
+            const losingMessage = document.getElementById('losingMessage');
+            const deleteAllBtn = document.getElementById('deleteAllBtn');
+            
+            const BET_STORAGE_KEY = '3d_lottery_bets';
+            const betLimit = 500;
+            let selectedBetTypes = new Set();
+
+            const translations = {
+                my: {
+                    appName: "3D ကံစမ်းမဲ",
+                    numberPlaceholder: "ဂဏန်း=တန်ဖိုး (ဥပမာ: 123=100)",
+                    straightBetBtn: "ဒဲ့",
+                    totsBetBtn: "တွတ်",
+                    placeBetBtn: "ထိုးမည်",
+                    historyBtn: "မှတ်တမ်းအားလုံးကြည့်မည်",
+                    totalBtn: "စုစုပေါင်း",
+                    resultsSectionTitle: "အနိုင်ဂဏန်းစစ်မည်",
+                    winningNumberPlaceholder: "အနိုင်ဂဏန်း (ဥပမာ: 123)",
+                    checkWinBtn: "စစ်မည်",
+                    historyModalTitle: "မှတ်တမ်းများ",
+                    totalModalTitle: "စုစုပေါင်းထိုးငွေ",
+                    numberHeader: "ဂဏန်း",
+                    typeHeader: "အမျိုးအစား",
+                    amountHeader: "တန်ဖိုး",
+                    dateHeader: "ရက်စွဲ/အချိန်",
+                    actionHeader: "ပြုပြင်ရန်",
+                    straightLabel: "ဒဲ့",
+                    totsLabel: "တွတ်",
+                    editBtn: "ပြင်ရန်",
+                    deleteBtn: "ဖျက်မည်",
+                    deleteAllBtn: "အားလုံးဖျက်မည်",
+                    msg_ready: "အသုံးပြုရန် အဆင်သင့်ဖြစ်ပါပြီ။",
+                    msg_select_type: "ထိုးမယ့်ပုံစံ (ဒဲ့/တွတ်) ကို အနည်းဆုံး တစ်ခုရွေးပေးပါ။",
+                    msg_invalid_format: "မှန်ကန်သော ပုံစံဖြင့် ရိုက်ထည့်ပါ (ဥပမာ: 123=100 456=50)။",
+                    msg_invalid_number: "မှန်ကန်သော ဂဏန်း ၃ လုံး (000 မှ 999) ထည့်ပါ",
+                    msg_invalid_amount: "တန်ဖိုးမှန်ကန်စွာ ထည့်ပါ",
+                    msg_amount_limit: `အများဆုံး ကံစမ်းနိုင်သည့် တန်ဖိုးမှာ 500 ဘတ် ဖြစ်ပါသည်။`,
+                    msg_not_a_tots_number: (num) => `ထည့်သွင်းထားသော ဂဏန်း ${num} အတွက် 'တွတ်' ထိုးရန် မဖြစ်နိုင်ပါ။`,
+                    msg_bet_success: "အောင်မြင်စွာ ထိုးပြီးပါပြီ!",
+                    msg_edit_success: "ပြင်ဆင်ရန် အဆင်သင့်ဖြစ်ပါပြီ။",
+                    msg_no_bets: "မှတ်တမ်းမရှိသေးပါ။",
+                    msg_win_title: "ဂုဏ်ယူပါတယ်!",
+                    msg_lose_title: "ကံမကောင်းစွာနဲ့ပဲ",
+                    msg_win_payout_straight: (betAmount, payoutAmount) => `စုစုပေါင်းထိုးငွေ ${betAmount} ဘတ် (လျော်ကြေး ${payoutAmount} ဘတ်)`,
+                    msg_win_payout_tots: (betAmount, payoutAmount) => `စုစုပေါင်းထိုးငွေ ${betAmount} ဘတ် (လျော်ကြေး ${payoutAmount} ဘတ်)`,
+                    msg_lose: (winningNumber) => `အနိုင်ဂဏန်းက ${winningNumber} ဖြစ်ပြီး၊ သင့်ထိုးထားတာတွေ မပါဝင်ပါဘူး။`,
+                    msg_number_limit_reached: (number) => `ဂဏန်း ${number} အတွက် ထိုးငွေအများဆုံးပမာဏ ပြည့်သွားပါပြီ။`,
+                },
+                en: {
+                    appName: "3D Lottery",
+                    numberPlaceholder: "Number=Amount (e.g., 123=100)",
+                    straightBetBtn: "Straight",
+                    totsBetBtn: "Tots",
+                    placeBetBtn: "Place Bet",
+                    historyBtn: "View All Records",
+                    totalBtn: "Check Total",
+                    resultsSectionTitle: "Check Winning Number",
+                    winningNumberPlaceholder: "Winning Number (e.g., 123)",
+                    checkWinBtn: "Check",
+                    historyModalTitle: "Records",
+                    totalModalTitle: "Total Bet Amount",
+                    numberHeader: "Number",
+                    typeHeader: "Type",
+                    amountHeader: "Amount",
+                    dateHeader: "Date/Time",
+                    actionHeader: "Actions",
+                    straightLabel: "Straight",
+                    totsLabel: "Tots",
+                    editBtn: "Edit",
+                    deleteBtn: "Delete",
+                    deleteAllBtn: "Delete All",
+                    msg_ready: "Ready to use.",
+                    msg_select_type: "Please select at least one bet type (Straight/Tots).",
+                    msg_invalid_format: "Please use the correct format (e.g., 123=100 456=50).",
+                    msg_invalid_number: "Please enter a valid 3-digit number (000-999)",
+                    msg_invalid_amount: "Please enter a valid amount",
+                    msg_amount_limit: `The maximum bet amount is 500 Baht.`,
+                    msg_not_a_tots_number: (num) => `The number ${num} is not a valid 'Tots' number.`,
+                    msg_bet_success: "Bet placed successfully!",
+                    msg_edit_success: "Ready to edit.",
+                    msg_no_bets: "No records found.",
+                    msg_win_title: "Congratulations!",
+                    msg_lose_title: "Unlucky!",
+                    msg_win_payout_straight: (betAmount, payoutAmount) => `Total bet ${betAmount} Baht (Payout ${payoutAmount} Baht)`,
+                    msg_win_payout_tots: (betAmount, payoutAmount) => `Total bet ${betAmount} Baht (Payout ${payoutAmount} Baht)`,
+                    msg_lose: (winningNumber) => `The winning number is ${winningNumber}, and none of your bets matched.`,
+                    msg_number_limit_reached: (number) => `The maximum bet amount for number ${number} has been reached.`,
+                }
+            };
+
+            let currentLang = 'my';
+            const straightPayout = 600;
+            const totsPayout = 90;
+
+            function updateUI(lang) {
+                const text = translations[lang];
+                document.getElementById('appName').textContent = text.appName;
+                numberInput.placeholder = text.numberPlaceholder;
+                straightBetBtn.textContent = text.straightBetBtn;
+                totsBetBtn.textContent = text.totsBetBtn;
+                placeBetBtn.textContent = text.placeBetBtn;
+                historyBtn.textContent = text.historyBtn;
+                totalBtn.textContent = text.totalBtn;
+                document.getElementById('resultsSectionTitle').textContent = text.resultsSectionTitle;
+                winningNumberInput.placeholder = text.winningNumberPlaceholder;
+                checkWinBtn.textContent = text.checkWinBtn;
+                document.getElementById('historyModalTitle').textContent = text.historyModalTitle;
+                document.getElementById('totalModalTitle').textContent = text.totalModalTitle;
+                deleteAllBtn.textContent = text.deleteAllBtn;
+                showMessage(text.msg_ready);
+                document.getElementById('langMy').classList.toggle('active', lang === 'my');
+                document.getElementById('langEn').classList.toggle('active', lang === 'en');
+                currentLang = lang;
+            }
+
+            function showMessage(msg, isError = false) {
+                messageBox.textContent = msg;
+                messageBox.classList.toggle('error', isError);
+                messageBox.classList.toggle('success', !isError && msg.trim() !== '');
+            }
+            
+            function getPermutations(str) {
+                const digits = str.split('');
+                const uniqueDigits = new Set(digits);
+                if (uniqueDigits.size === 3 || uniqueDigits.size === 2) {
+                    let results = [];
+                    function permute(arr, memo = []) {
+                        if (arr.length === 0) {
+                            results.push(memo.join(''));
+                        } else {
+                            for (let i = 0; i < arr.length; i++) {
+                                const curr = arr.slice();
+                                const next = curr.splice(i, 1);
+                                permute(curr.slice(), memo.concat(next));
+                            }
+                        }
+                    }
+                    permute(digits);
+                    return Array.from(new Set(results));
+                }
+                return [];
+            }
+
+
+            function loadBetsFromLocalStorage() {
+                const storedBets = localStorage.getItem(BET_STORAGE_KEY);
+                return storedBets ? JSON.parse(storedBets) : [];
+            }
+
+            function saveBetsToLocalStorage(bets) {
+                localStorage.setItem(BET_STORAGE_KEY, JSON.stringify(bets));
+            }
+
+            function renderRecords() {
+                const bets = loadBetsFromLocalStorage();
+                if (bets.length === 0) {
+                    recordsList.innerHTML = `<p class="text-center text-gray-400 p-4">${translations[currentLang].msg_no_bets}</p>`;
+                    return;
+                }
+                
+                let tableHtml = `
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>${translations[currentLang].numberHeader}</th>
+                                <th>${translations[currentLang].typeHeader}</th>
+                                <th>${translations[currentLang].amountHeader}</th>
+                                <th>${translations[currentLang].dateHeader}</th>
+                                <th>${translations[currentLang].actionHeader}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                bets.forEach((bet, index) => {
+                    const typeLabel = translations[currentLang][`${bet.betType}Label`];
+                    tableHtml += `
+                        <tr class="text-sm text-gray-200">
+                            <td>${bet.number}</td>
+                            <td>${typeLabel}</td>
+                            <td>${bet.amount} ဘတ်</td>
+                            <td>${bet.timestamp}</td>
+                            <td class="flex justify-center items-center gap-1">
+                                <button class="edit-button" data-index="${index}">${translations[currentLang].editBtn}</button>
+                                <button class="delete-button" data-index="${index}">${translations[currentLang].deleteBtn}</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+                
+                recordsList.innerHTML = tableHtml;
+            }
+
+            function handleBet() {
+                const inputString = numberInput.value.trim();
+                if (selectedBetTypes.size === 0) {
+                    showMessage(translations[currentLang].msg_select_type, true);
+                    return;
+                }
+                if (inputString === '') {
+                    showMessage(translations[currentLang].msg_invalid_format, true);
+                    return;
+                }
+                
+                const betsToAdd = [];
+                const inputPairs = inputString.split(/\s+/).filter(pair => pair.length > 0);
+
+                for (const pair of inputPairs) {
+                    const parts = pair.split('=');
+                    if (parts.length !== 2) {
+                        showMessage(translations[currentLang].msg_invalid_format, true);
+                        return;
+                    }
+                    
+                    const number = parts[0];
+                    const amount = parseInt(parts[1]);
+
+                    if (number.length !== 3 || isNaN(number) || isNaN(amount) || amount <= 0 || amount > betLimit) {
+                        showMessage(translations[currentLang].msg_invalid_format, true);
+                        return;
+                    }
+
+                    const digits = number.split('');
+                    const uniqueDigitsCount = new Set(digits).size;
+
+                    const timestamp = new Date().toLocaleString();
+
+                    for (const betType of selectedBetTypes) {
+                        if (betType === 'straight') {
+                            betsToAdd.push({ number, amount, betType: 'straight', timestamp });
+                        } else if (betType === 'tots') {
+                            if (uniqueDigitsCount === 3 || uniqueDigitsCount === 2) {
+                                betsToAdd.push({ number, amount, betType: 'tots', timestamp });
+                            } else {
+                                showMessage(translations[currentLang].msg_not_a_tots_number(number), true);
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                let currentBets = loadBetsFromLocalStorage();
+                let successfulBetsPlaced = false;
+
+                for (const newBet of betsToAdd) {
+                    // အမှားကို ပြင်ဆင်ပြီးပါပြီ။ ဂဏန်းတစ်ခုစီအတွက် ထိုးတဲ့ပုံစံ (ဒဲ့ သို့မဟုတ် တွတ်) ပေါ်မူတည်ပြီး ထိုးငွေကန့်သတ်ချက်ကို အခု သီးခြားစီ စစ်ဆေးပါလိမ့်မယ်။
+                    // This allows a user to place a 100=500 (straight) bet and a separate 100=100 (tots) bet, as each type has its own limit.
+                    const existingAmount = currentBets.filter(bet => bet.number === newBet.number && bet.betType === newBet.betType).reduce((sum, bet) => sum + bet.amount, 0);
+                    if (existingAmount + newBet.amount > betLimit) {
+                        showMessage(translations[currentLang].msg_number_limit_reached(newBet.number), true);
+                        return;
+                    }
+                    currentBets.push(newBet);
+                    successfulBetsPlaced = true;
+                }
+
+                if (successfulBetsPlaced) {
+                    saveBetsToLocalStorage(currentBets);
+                    showMessage(translations[currentLang].msg_bet_success);
+                    numberInput.value = '';
+                    // Clear selected buttons
+                    const buttons = [straightBetBtn, totsBetBtn];
+                    buttons.forEach(btn => btn.classList.remove('selected'));
+                    selectedBetTypes.clear();
+                }
+            }
+
+            function checkWinningNumber() {
+                const winningNumber = winningNumberInput.value.trim();
+                if (winningNumber.length !== 3 || isNaN(winningNumber)) {
+                    showMessage(translations[currentLang].msg_invalid_number, true);
+                    return;
+                }
+                
+                const bets = loadBetsFromLocalStorage();
+                let totalStraightBetAmount = 0;
+                let totalTotsBetAmount = 0;
+                let betsMatched = false;
+
+                bets.forEach(bet => {
+                    if (bet.betType === 'straight') {
+                        if (bet.number === winningNumber) {
+                            totalStraightBetAmount += bet.amount;
+                            betsMatched = true;
+                        }
+                    } else if (bet.betType === 'tots') {
+                        const permutations = getPermutations(bet.number);
+                        if (permutations.includes(winningNumber)) {
+                            totalTotsBetAmount += bet.amount;
+                            betsMatched = true;
+                        }
+                    }
+                });
+                
+                if (betsMatched) {
+                    winLossTitle.textContent = translations[currentLang].msg_win_title;
+                    winLossMessage.textContent = '';
+                    winningAmountDisplay.textContent = '';
+
+                    let winBreakdownText = '';
+                    if (totalStraightBetAmount > 0) {
+                         const payoutAmount = totalStraightBetAmount * straightPayout;
+                         winBreakdownText += translations[currentLang].msg_win_payout_straight(totalStraightBetAmount.toLocaleString(), payoutAmount.toLocaleString());
+                    }
+                    if (totalTotsBetAmount > 0) {
+                        if (winBreakdownText !== '') winBreakdownText += '\n';
+                        const payoutAmount = totalTotsBetAmount * totsPayout;
+                        winBreakdownText += translations[currentLang].msg_win_payout_tots(totalTotsBetAmount.toLocaleString(), payoutAmount.toLocaleString());
+                    }
+                    winBreakdownDisplay.textContent = winBreakdownText;
+                    losingMessage.textContent = '';
+                } else {
+                    winLossTitle.textContent = translations[currentLang].msg_lose_title;
+                    winLossMessage.textContent = translations[currentLang].msg_lose(winningNumber);
+                    winningAmountDisplay.textContent = '';
+                    winBreakdownDisplay.textContent = '';
+                    losingMessage.textContent = '';
+                }
+
+                winLossModal.classList.remove('hidden');
+            }
+
+            // UI and Event Listeners
+            function toggleBetType(betType, button) {
+                if (selectedBetTypes.has(betType)) {
+                    selectedBetTypes.delete(betType);
+                    button.classList.remove('selected');
+                } else {
+                    selectedBetTypes.add(betType);
+                    button.classList.add('selected');
+                }
+            }
+
+            straightBetBtn.addEventListener('click', () => toggleBetType('straight', straightBetBtn));
+            totsBetBtn.addEventListener('click', () => toggleBetType('tots', totsBetBtn));
+            
+            placeBetBtn.addEventListener('click', handleBet);
+            checkWinBtn.addEventListener('click', checkWinningNumber);
+
+            historyBtn.addEventListener('click', () => {
+                renderRecords();
+                historyModal.classList.remove('hidden');
+            });
+
+            totalBtn.addEventListener('click', () => {
+                const bets = loadBetsFromLocalStorage();
+                const totalAmount = bets.reduce((sum, bet) => sum + bet.amount, 0);
+                totalAmountDisplay.textContent = `${totalAmount.toLocaleString()} ဘတ်`;
+                totalModal.classList.remove('hidden');
+            });
+            
+            deleteAllBtn.addEventListener('click', () => {
+                localStorage.removeItem(BET_STORAGE_KEY);
+                renderRecords();
+            });
+
+            document.getElementById('langMy').addEventListener('click', () => updateUI('my'));
+            document.getElementById('langEn').addEventListener('click', () => updateUI('en'));
+
+            // Event delegation for dynamically added 'edit' and 'delete' buttons
+            recordsList.addEventListener('click', (e) => {
+                const indexToEdit = e.target.dataset.index;
+                let bets = loadBetsFromLocalStorage();
+
+                if (e.target.classList.contains('edit-button')) {
+                    const betToEdit = bets.splice(indexToEdit, 1)[0];
+                    saveBetsToLocalStorage(bets);
+
+                    // Populate form with existing bet
+                    numberInput.value = `${betToEdit.number}=${betToEdit.amount}`;
+                    
+                    // Clear existing selections and set the new one
+                    const buttons = [straightBetBtn, totsBetBtn];
+                    buttons.forEach(btn => btn.classList.remove('selected'));
+                    selectedBetTypes.clear();
+
+                    if (betToEdit.betType === 'straight') {
+                        straightBetBtn.classList.add('selected');
+                        selectedBetTypes.add('straight');
+                    } else if (betToEdit.betType === 'tots') {
+                        totsBetBtn.classList.add('selected');
+                        selectedBetTypes.add('tots');
+                    }
+
+                    historyModal.classList.add('hidden');
+                    showMessage(translations[currentLang].msg_edit_success);
+                }
+                
+                if (e.target.classList.contains('delete-button')) {
+                    bets.splice(indexToEdit, 1);
+                    saveBetsToLocalStorage(bets);
+                    renderRecords();
+                    showMessage("မှတ်တမ်းဖျက်ပြီးပါပြီ။");
+                }
+            });
+
+            document.getElementById('closeHistoryModal').addEventListener('click', () => historyModal.classList.add('hidden'));
+            document.getElementById('closeTotalModal').addEventListener('click', () => totalModal.classList.add('hidden'));
+            document.getElementById('closeWinLossModal').addEventListener('click', () => winLossModal.classList.add('hidden'));
+
+            // Initial setup
+            updateUI('my');
+        });
+    </script>
+</body>
+</html>
+
